@@ -138,3 +138,4 @@ body.is-touch[data-screen=run] #tools { display: none; }
 @media (max-width: 700px) and (orientation: portrait) { #view { align-self: start; margin-top: 70px; } #hint { bottom: auto; top: calc(80px + 76vw); } #arrow { align-self: start; width: 50vw; height: 50vw; margin-top: calc(70px + 6vw); } #pops { top: calc(70px + 22vw); } }
 @media (max-height: 560px) { #tools { flex-direction: column; } #arrow { width: 50vh; height: 50vh; } .panel { padding: 14px; } #route { max-height: 40dvh; width: auto; margin: 8px auto; } #time canvas { height: 44px; margin: 6px auto; } }
 @media (prefers-reduced-motion: reduce) { #view, .bar i { transition: none; } #clock.low canvas { animation: none; } @keyframes pop { 0%, 90% { opacity: 1; } 100% { opacity: 0; } } }
+.star { margin-top: 14px; }
