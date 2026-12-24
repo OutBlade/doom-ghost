@@ -2,24 +2,47 @@
 
 # DOOM Ghost
 
-**An AI leaves DOOM's first level in 8.94 seconds. Race its ghost in your browser.**
+**Chase orbs through DOOM against the clock. Every orb buys you a few more seconds. How deep can you get?**
 
 ### [Play now: outblade.github.io/doom-ghost](https://outblade.github.io/doom-ghost/)
 
 No download, no install, no account. Works on phones.
 
-[![The AI's ghost running through E1M1](docs/ghost.webp)](https://outblade.github.io/doom-ghost/)
+[![A game of Orb Rush](docs/rush.webp)](https://outblade.github.io/doom-ghost/)
 
 [![Site](https://github.com/OutBlade/doom-ghost/actions/workflows/site.yml/badge.svg)](https://github.com/OutBlade/doom-ghost/actions/workflows/site.yml)
 [![Stars](https://img.shields.io/github/stars/OutBlade/doom-ghost?style=flat)](https://github.com/OutBlade/doom-ghost/stargazers)
 
 </div>
 
+## Orb Rush
+
+- **The clock is always running.** Orbs and kills add time. When it hits zero, or you die, the run is over.
+- **Keep the combo.** Reach the next orb before the bar runs out and your points multiply, up to x10.
+- **Pick a perk after every stage.** One of three: a chaingun, a magnet, longer combos, a second chance and more. Then the next level starts, with less time per orb.
+- **Eight levels of the shareware episode**, in a new order every time, up to Ultra-Violence.
+- **Daily run.** The same levels, orbs and perks for everybody, new at midnight UTC. Try as often as you like.
+- **Ranks and goals** carry over from game to game and unlock new colours for the picture.
+
+## Speedrun
+
+Race a ghost to the exit of the first level. An AI learned this route, and you meet its tries one after the other: the first ghost needs 20.40 seconds, the ninth 8.94.
+
+| | Time |
+|---|---|
+| Fastest run built with tools | 7.66 |
+| Best human run on Ultra-Violence, by aconfusedhuman (2024) | 8.74 |
+| **The last ghost** | **8.94** |
+| **The first ghost** | **20.40** |
+| Id Software's par time | 30.00 |
+
+The first two are from the [Doom Speed Demo Archive](https://dsdarchive.com/wads/doom?level=E1M1). So the AI can be beaten, just not easily.
+
 ## Dare a friend
 
-Finish the level and press **Copy challenge link**. Whoever opens it races *your* ghost.
+Press **Copy challenge link** after a game. In Orb Rush your friend gets the same levels and orbs, and your score to beat. In a speedrun they race *your* ghost.
 
-There is no server behind that. The link **is** the run: every key press and every turn, 35 times a second, packed into a few hundred characters. This is the AI's complete run, all 8.94 seconds of it:
+There is no server behind that. A speedrun link **is** the run: every key press and every turn, 35 times a second, packed into a few hundred characters. This is the AI's complete run, all 8.94 seconds of it:
 
 ```text
 7ZAxLkRhFIW_c__33jAJk8gsgE6lEC1L0FmARdiHFbAF0doBiVqhUIiCiBAGb_7_XkFMRCQmMjpfe-8595wrKS3_83sA
@@ -29,22 +52,13 @@ Smr0BiUpvfrOVNluAhTvpefPiB2IAUFKqdkEBCTgkWAd3IHaSzkI2ID2NvIwXfX8VGatjBXgENgDlgI6
 iWGjPL_ONYbQXgA
 ```
 
-Your friend's browser plays those inputs back through the real DOOM engine and gets the same run, down to the last bullet. The time is not in the link, so nobody can edit it. The game measures it again every time.
+Your friend's browser plays those inputs back through the real DOOM engine and gets the same run, down to the last bullet. The time is not in the link, so nobody can edit it.
 
 ## Get on the leaderboard
 
-Press **Enter leaderboard** after a run. That opens a GitHub issue with your run in it. A workflow replays the inputs with the same engine, measures the time, puts you on the board and answers in the issue, usually within a minute. Then everybody can race your ghost from the front page.
+Press **Enter leaderboard** after a game. That opens a GitHub issue with your inputs in it. A workflow replays them with the same engine and the same rules, measures time or score, puts you on the board and answers in the issue, usually within a minute.
 
 Please enter runs you played yourself.
-
-| | Time |
-|---|---|
-| Fastest run built with tools | 7.66 |
-| Best human run on Ultra-Violence, by aconfusedhuman (2024) | 8.74 |
-| **The AI you race here** | **8.94** |
-| Id Software's par time | 30.00 |
-
-The first two are from the [Doom Speed Demo Archive](https://dsdarchive.com/wads/doom?level=E1M1). So the AI can be beaten, just not easily.
 
 ## Controls
 
@@ -52,10 +66,12 @@ The first two are from the [Doom Speed Demo Archive](https://dsdarchive.com/wads
 |---|---|
 | `W` `A` `S` `D` | Run. You always run at full speed |
 | Mouse, or `←` `→` | Turn. Add `?sens=1.5` to the address to turn faster |
-| `E` or `Space` | Open doors, press switches. You can hold it |
+| `E` or `Space` | Open doors, press switches. In Orb Rush doors also open when you run into them |
 | Click | Shoot |
-| `R` | Restart at once |
-| `T` | Orbs along the route on or off |
+| `1` to `5` | Change weapon (Orb Rush) |
+| `Esc` | Pause (Orb Rush) |
+| `R` | Restart |
+| `T` | Orbs along the speedrun route on or off |
 | `M` | Music on or off |
 
 On a phone, the left thumb runs and the right thumb turns.
@@ -64,7 +80,7 @@ Two hints: hold forward **and** a side key, because running diagonally is about 
 
 ## How it works
 
-**The engine** is the original DOOM source ([doomgeneric](https://github.com/ozkl/doomgeneric), based on [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom)), compiled to 440 KB of WebAssembly. [`race.c`](engine/src/race.c) replaces its main loop: the page feeds in one command per game tic and asks for a picture whenever the screen wants one.
+**The engine** is the original DOOM source ([doomgeneric](https://github.com/ozkl/doomgeneric), based on [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom)), compiled to 456 KB of WebAssembly. [`race.c`](engine/src/race.c) replaces its main loop: the page feeds in one command per game tic and asks for a picture whenever the screen wants one.
 
 **Smooth at any frame rate.** DOOM thinks 35 times a second. Positions, doors and the camera are interpolated between two tics while drawing, and put back afterwards. The tests draw frames at random moments and check that the game state does not change by one bit.
 
@@ -73,6 +89,8 @@ Two hints: hold forward **and** a side key, because running diagonally is about 
 **The same rules as in 1993.** Turns are rounded to 256 steps per circle, as in the original demo format. The camera shows your exact mouse position anyway. That is why **Save demo (.lmp)** gives you a file for other DOOM ports that play vanilla demos.
 
 **The music** is the level's own track, played by an emulated Yamaha OPL3 chip inside the same WebAssembly file.
+
+**Orb Rush does not touch the game.** Orbs are not things in the level. [`rush.c`](engine/src/rush.c) lays a grid over the map, finds places you can walk to and back from, and draws the way there. [`rush.js`](site/rush.js) holds all the rules. A whole game is a number, your perks and your inputs, so the leaderboard can play it again.
 
 ## How the AI learned it
 
@@ -98,12 +116,12 @@ No neural network. It is a search with a good simulator, and it knows nothing bu
 git clone https://github.com/OutBlade/doom-ghost
 cd doom-ghost
 npm start      # http://localhost:8066
-npm test       # replays the AI, checks determinism, links and the leaderboard rules
+npm test       # replays runs, checks determinism, links and the leaderboard rules
 ```
 
 Needs Node 20 or newer and nothing else. `site/` is the whole page. To rebuild the engine, install [emsdk](https://emscripten.org/docs/getting_started/downloads.html) and run `engine/build.sh`.
 
-**Write your own bot.** Everything you need is in [`site/run.js`](site/run.js): give it a list of commands and it tells you when the exit was reached. A quicker AI run is a welcome pull request.
+**Write your own bot.** [`tools/bot.mjs`](tools/bot.mjs) plays Orb Rush in 60 lines, and `node tools/bot.mjs` shows how far it gets. For speedruns, everything you need is in [`site/run.js`](site/run.js): give it a list of commands and it tells you when the exit was reached. A quicker AI run is a welcome pull request.
 
 ## Licence
 

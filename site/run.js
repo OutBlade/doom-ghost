@@ -23,7 +23,7 @@ const toUrl = (bytes) => {
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 const fromUrl = (text) => {
-  if (!/^[A-Za-z0-9_-]{8,40000}$/.test(text)) throw new Error('This is not a run.');
+  if (!/^[A-Za-z0-9_-]{8,400000}$/.test(text)) throw new Error('This is not a run.');
   return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 };
 
@@ -44,22 +44,26 @@ async function pump(bytes, transform, limit) {
   return out;
 }
 
+export const pack = async (raw) => toUrl(await pump(raw, new CompressionStream('deflate-raw'), Infinity));
+export async function unpack(text, limit) {
+  try {
+    return await pump(fromUrl(text.trim()), new DecompressionStream('deflate-raw'), limit);
+  } catch (e) {
+    throw new Error(/too long/.test(e.message) ? e.message : 'This run link is damaged or incomplete.');
+  }
+}
+
 /** cmds: Int8Array [forward, side, turn, buttons, ...]. Stored column by column, which packs far better. */
 export async function encodeRun(cmds) {
   const n = cmds.length / 4;
   const raw = new Uint8Array(4 + cmds.length);
   raw.set([VERSION, MAP.episode, MAP.map, MAP.skill]);
   for (let c = 0; c < 4; c++) for (let i = 0; i < n; i++) raw[4 + c * n + i] = cmds[i * 4 + c];
-  return toUrl(await pump(raw, new CompressionStream('deflate-raw'), Infinity));
+  return pack(raw);
 }
 
 export async function decodeRun(text) {
-  let raw;
-  try {
-    raw = await pump(fromUrl(text.trim()), new DecompressionStream('deflate-raw'), 4 + MAX_TICS * 4);
-  } catch (e) {
-    throw new Error(/too long/.test(e.message) ? e.message : 'This run link is damaged or incomplete.');
-  }
+  const raw = await unpack(text, 4 + MAX_TICS * 4);
   const n = (raw.length - 4) / 4;
   if (raw[0] !== VERSION || raw[1] !== MAP.episode || raw[2] !== MAP.map || raw[3] !== MAP.skill
       || !Number.isInteger(n) || n < 1) throw new Error('This run link is damaged or incomplete.');

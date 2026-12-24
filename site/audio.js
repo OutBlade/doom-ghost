@@ -26,11 +26,41 @@ export class Audio {
     this.ctx = new Ctx();
     this.master = this.ctx.createGain(); this.master.gain.value = this.level; this.master.connect(this.ctx.destination);
     this.tune = this.ctx.createGain(); this.tune.gain.value = this.music * 1.3; this.tune.connect(this.master);
-    const name = this.doom._malloc(16);
-    'D_E1M1\0'.split('').forEach((c, i) => { this.doom.HEAPU8[name + i] = c.charCodeAt(0); });
-    this.playing = this.doom._race_music_start(name);
     this.buffer = this.doom._malloc(CHUNK * 4);
     this.next = 0;
+    const map = this.map || 1; this.map = 0;
+    this.song(map);
+  }
+
+  /** Switches to the music of a level. */
+  song(map) {
+    if (this.map === map) return;
+    this.map = map;
+    if (!this.ctx) return;
+    this.name ||= this.doom._malloc(16);
+    `D_E1M${map}\0`.split('').forEach((c, i) => { this.doom.HEAPU8[this.name + i] = c.charCodeAt(0); });
+    this.playing = this.doom._race_music_start(this.name);
+  }
+
+  /** A game sound outside the level. rate: 1 = as recorded, 2 = an octave higher. */
+  effect(name, rate = 1, volume = 0.6) {
+    if (!this.ctx || this.ctx.state !== 'running' || !this.level) return;
+    const buf = this.decoded(this.wad.lumps.indexOf(this.wad.byName.get(name)));
+    if (!buf) return;
+    const src = this.ctx.createBufferSource(), gain = this.ctx.createGain();
+    src.buffer = buf; src.playbackRate.value = rate; gain.gain.value = volume;
+    src.connect(gain).connect(this.master); src.start();
+  }
+
+  decoded(lump) {
+    let buf = this.cache.get(lump);
+    if (buf === undefined) {
+      const s = lump >= 0 ? this.wad.sound(lump) : null;
+      buf = null;
+      if (s) { buf = this.ctx.createBuffer(1, s.samples.length, s.rate); buf.copyToChannel(s.samples, 0); }
+      this.cache.set(lump, buf);
+    }
+    return buf;
   }
 
   setLevel(v) { this.level = v; if (this.master) this.master.gain.value = v; this.save(); }
@@ -54,13 +84,7 @@ export class Audio {
   play(lump, channel, vol, sep) {
     if (!this.ctx || this.ctx.state !== 'running' || !this.level) return;
     this.stop(channel);
-    let buf = this.cache.get(lump);
-    if (buf === undefined) {
-      const s = this.wad.sound(lump);
-      buf = null;
-      if (s) { buf = this.ctx.createBuffer(1, s.samples.length, s.rate); buf.copyToChannel(s.samples, 0); }
-      this.cache.set(lump, buf);
-    }
+    const buf = this.decoded(lump);
     if (!buf) return;
     const src = this.ctx.createBufferSource(), gain = this.ctx.createGain(), pan = this.ctx.createStereoPanner();
     src.buffer = buf; gain.gain.value = (vol / 64) * 0.45; pan.pan.value = Math.max(-1, Math.min(1, (sep - 128) / 128));

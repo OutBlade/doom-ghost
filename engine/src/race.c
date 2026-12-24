@@ -153,8 +153,11 @@ void OPL_SetPaused(int paused) {}
 
 API int race_music_start(const char *lump) {
     int num = W_CheckNumForName((char *) lump);
-    void *song;
-    if (num < 0 || !music_opl_module.Init()) return 0;
+    static void *song;
+    static int ready;
+    if (num < 0) return 0;
+    if (!ready && !(ready = music_opl_module.Init())) return 0;
+    if (song) { music_opl_module.StopSong(); music_opl_module.UnRegisterSong(song); }
     music_opl_module.SetMusicVolume(100);
     song = music_opl_module.RegisterSong(W_CacheLumpNum(num, PU_STATIC), W_LumpLength(num));
     if (!song) return 0;
@@ -355,6 +358,7 @@ static void project_trail(void) {
 void race_project_ghosts(void) {
     int g, tic = leveltime;
     project_trail();
+    rush_draw();
 
     for (g = 0; g < MAX_GHOSTS; g++) {
         mobj_t m;

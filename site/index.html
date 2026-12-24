@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>DOOM Ghost: race an AI through E1M1 in your browser</title>
-<meta name="description" content="An AI leaves DOOM's first level in 8.94 seconds. Race its ghost in your browser, then send your own run as a link. No download, no install, works on phones.">
+<title>DOOM Ghost: Orb Rush and speedruns in your browser</title>
+<meta name="description" content="Chase orbs through DOOM against the clock, pick a perk after every stage, and see how deep you get. Or race an AI through the first level. In your browser, no download.">
 <link rel="canonical" href="https://outblade.github.io/doom-ghost/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://outblade.github.io/doom-ghost/">
-<meta property="og:title" content="Can you outrun the AI in DOOM's first level?">
-<meta property="og:description" content="It needs 8.94 seconds. Race its ghost in your browser and send your run as a link.">
+<meta property="og:title" content="DOOM Ghost: how deep can you get?">
+<meta property="og:description" content="Chase orbs through DOOM against the clock, or race the AI that needs 8.94 seconds. Runs in your browser.">
 <meta property="og:image" content="https://outblade.github.io/doom-ghost/social.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -20,7 +20,7 @@
 </head>
 <body data-screen="loading">
 <main id="stage">
-  <canvas id="view" width="320" height="200" aria-label="DOOM, level E1M1"></canvas>
+  <canvas id="view" width="320" height="200" aria-label="DOOM"></canvas>
 
   <div id="hud" aria-hidden="true">
     <div id="clock"></div>
@@ -28,36 +28,58 @@
   </div>
   <p id="hint" role="status"></p>
 
+  <div id="rush" aria-hidden="true">
+    <div id="score"></div>
+    <div id="stageno"></div>
+    <div id="combo"><b></b><i><s></s></i></div>
+  </div>
+  <div id="arrow" aria-hidden="true"><i></i></div>
+  <div id="pops" aria-hidden="true"></div>
+
   <section id="home" class="panel">
     <h1><span class="sr">DOOM Ghost</span><span id="logo" aria-hidden="true"></span></h1>
-    <p id="pitch">An AI leaves DOOM's first level in <b>8.94 seconds</b>. Race its ghost.</p>
-    <div class="row">
-      <button id="race" class="main" disabled>Loading</button>
-      <button id="watch" disabled>Watch the ghost</button>
+    <p id="pitch">Chase the orbs. Beat the clock. How deep can you get?</p>
+    <button id="play" class="main wide" disabled>Loading</button>
+    <div class="row modes">
+      <button id="daily" disabled><b>Daily run</b><span></span></button>
+      <button id="race" disabled><b>Speedrun</b><span></span></button>
     </div>
-    <p class="keys desktop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> run <i></i> <kbd>Mouse</kbd> turn <i></i> <kbd>E</kbd> or <kbd>Space</kbd> open doors <i></i> <kbd>R</kbd> restart <i></i> follow the orbs</p>
-    <p class="keys touch">Left thumb runs, right thumb turns, USE opens doors. Follow the orbs.</p>
+    <p class="keys desktop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> run <i></i> <kbd>Mouse</kbd> turn, click to shoot <i></i> <kbd>E</kbd> open doors <i></i> <kbd>R</kbd> restart</p>
+    <p class="keys touch">Left thumb runs, right thumb turns. USE opens doors.</p>
+    <div class="rank"><div class="rankline"></div><div class="bar"><i></i></div></div>
+    <div id="goals"><h2>Goals</h2><ul></ul></div>
     <div id="board">
-      <h2>Leaderboard</h2>
+      <div class="tabs" role="tablist"><button role="tab" data-board="daily">Today</button><button role="tab" data-board="rush">Orb Rush</button><button role="tab" data-board="race">Speedrun</button></div>
       <ol id="rows"></ol>
-      <p class="fine">Every time here was replayed and measured by the game itself. <a href="https://github.com/OutBlade/doom-ghost">Source on GitHub</a></p>
+      <p class="fine">Every entry was replayed and measured by the game itself. <a href="https://github.com/OutBlade/doom-ghost">Source on GitHub</a></p>
     </div>
   </section>
+
+  <section id="pick" class="panel" aria-labelledby="picktitle">
+    <h2 id="picktitle"></h2>
+    <p id="pickline"></p>
+    <div id="cards"></div>
+    <p class="fine desktop">Move the mouse and click, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></p>
+  </section>
+
+  <section id="paused" class="panel"><h2>Paused</h2><div class="row"><button id="resume" class="main">Continue</button><button id="quit">End this run</button></div></section>
 
   <section id="result" class="panel" aria-live="polite">
     <h2 id="verdict"></h2>
     <div id="time"></div>
     <p id="compare"></p>
-    <canvas id="route" width="640" height="400" aria-label="Map of E1M1 with both routes"></canvas>
+    <canvas id="route" class="raceonly" width="640" height="400" aria-label="Map of E1M1 with both routes"></canvas>
+    <div class="rank"><div class="rankline"></div><div class="bar"><i></i></div></div>
+    <ul id="news"></ul>
     <div class="row">
-      <button id="share" class="main">Copy challenge link</button>
-      <button id="again">Race again <kbd class="desktop">R</kbd></button>
+      <button id="again" class="main">Play again <kbd class="desktop">R</kbd></button>
+      <button id="share">Copy challenge link</button>
     </div>
     <div class="row small">
       <button id="submit">Enter leaderboard</button>
-      <button id="replay">Watch replay</button>
-      <button id="picture">Save map</button>
-      <button id="lmp">Save demo (.lmp)</button>
+      <button id="replay" class="raceonly">Watch replay</button>
+      <button id="picture" class="raceonly">Save map</button>
+      <button id="lmp" class="raceonly">Save demo (.lmp)</button>
       <button id="back">Menu</button>
     </div>
   </section>
@@ -66,6 +88,7 @@
     <button id="trail" aria-label="Route orbs on or off">Orbs</button>
     <button id="music" aria-label="Music on or off">Music</button>
     <button id="sound" aria-label="Sound on or off">Sound</button>
+    <button id="look" aria-label="Change the colours">Colours</button>
     <button id="full" aria-label="Fullscreen">Fullscreen</button>
   </div>
 

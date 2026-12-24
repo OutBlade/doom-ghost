@@ -14,4 +14,5 @@ void race_mobj_position(const mobj_t *m, fixed_t *x, fixed_t *y, fixed_t *z);
 void race_setup_view(player_t *player);
 void race_project_ghosts(void);
 void race_draw_ghost_column(void);
+void rush_draw(void);
 #endif

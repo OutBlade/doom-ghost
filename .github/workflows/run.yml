@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    if: startsWith(github.event.issue.title, '[run]')
+    if: startsWith(github.event.issue.title, '[run]') || startsWith(github.event.issue.title, '[rush]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -27,6 +27,7 @@ jobs:
       - name: Replay the run
         id: verify
         env:
+          RUN_TITLE: ${{ github.event.issue.title }}
           RUN_USER: ${{ github.event.issue.user.login }}
           RUN_BODY: ${{ github.event.issue.body }}
         run: node tools/verify.mjs
@@ -37,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/leaderboard.json
+          git add site/leaderboard.json site/rush.json
           git commit -m "Leaderboard: run by $RUN_USER"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 3; done
           exit 1
