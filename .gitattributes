@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.wad binary
+*.wasm binary
+*.lmp binary
+engine/src/* linguist-vendored
+site/doom.js linguist-generated
+engine/src/race*.* -linguist-vendored

@@ -1,0 +1,13 @@
+{
+  "name": "doom-ghost",
+  "version": "1.0.0",
+  "description": "Race the ghost of an AI through DOOM's first level, in your browser.",
+  "type": "module",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node tools/serve.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

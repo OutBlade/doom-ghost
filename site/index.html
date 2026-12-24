@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>DOOM Ghost: race an AI through E1M1 in your browser</title>
+<meta name="description" content="An AI leaves DOOM's first level in 8.94 seconds. Race its ghost in your browser, then send your own run as a link. No download, no install, works on phones.">
+<link rel="canonical" href="https://outblade.github.io/doom-ghost/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://outblade.github.io/doom-ghost/">
+<meta property="og:title" content="Can you outrun the AI in DOOM's first level?">
+<meta property="og:description" content="It needs 8.94 seconds. Race its ghost in your browser and send your run as a link.">
+<meta property="og:image" content="https://outblade.github.io/doom-ghost/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0a08">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<main id="stage">
+  <canvas id="view" width="320" height="200" aria-label="DOOM, level E1M1"></canvas>
+
+  <div id="hud" aria-hidden="true">
+    <div id="clock"></div>
+    <div id="delta"></div>
+  </div>
+  <p id="hint" role="status"></p>
+
+  <section id="home" class="panel">
+    <h1><span class="sr">DOOM Ghost</span><span id="logo" aria-hidden="true"></span></h1>
+    <p id="pitch">An AI leaves DOOM's first level in <b>8.94 seconds</b>. Race its ghost.</p>
+    <div class="row">
+      <button id="race" class="main" disabled>Loading</button>
+      <button id="watch" disabled>Watch the ghost</button>
+    </div>
+    <p class="keys desktop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> run <i></i> <kbd>Mouse</kbd> turn <i></i> <kbd>E</kbd> or <kbd>Space</kbd> open doors <i></i> <kbd>R</kbd> restart <i></i> follow the orbs</p>
+    <p class="keys touch">Left thumb runs, right thumb turns, USE opens doors. Follow the orbs.</p>
+    <div id="board">
+      <h2>Leaderboard</h2>
+      <ol id="rows"></ol>
+      <p class="fine">Every time here was replayed and measured by the game itself. <a href="https://github.com/OutBlade/doom-ghost">Source on GitHub</a></p>
+    </div>
+  </section>
+
+  <section id="result" class="panel" aria-live="polite">
+    <h2 id="verdict"></h2>
+    <div id="time"></div>
+    <p id="compare"></p>
+    <canvas id="route" width="640" height="400" aria-label="Map of E1M1 with both routes"></canvas>
+    <div class="row">
+      <button id="share" class="main">Copy challenge link</button>
+      <button id="again">Race again <kbd class="desktop">R</kbd></button>
+    </div>
+    <div class="row small">
+      <button id="submit">Enter leaderboard</button>
+      <button id="replay">Watch replay</button>
+      <button id="picture">Save map</button>
+      <button id="lmp">Save demo (.lmp)</button>
+      <button id="back">Menu</button>
+    </div>
+  </section>
+
+  <div id="tools">
+    <button id="trail" aria-label="Route orbs on or off">Orbs</button>
+    <button id="music" aria-label="Music on or off">Music</button>
+    <button id="sound" aria-label="Sound on or off">Sound</button>
+    <button id="full" aria-label="Fullscreen">Fullscreen</button>
+  </div>
+
+  <div id="pads" aria-hidden="true">
+    <div id="stick"><span></span></div>
+    <button id="tuse">USE</button>
+    <button id="tfire">FIRE</button>
+    <button id="tretry">RETRY</button>
+  </div>
+</main>
+<noscript>This page is a game and needs JavaScript.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

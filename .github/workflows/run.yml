@@ -1,0 +1,52 @@
+name: Leaderboard
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+# One at a time and none dropped, so that two runs never overwrite each other.
+concurrency:
+  group: leaderboard
+  queue: max
+
+jobs:
+  verify:
+    if: startsWith(github.event.issue.title, '[run]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Replay the run
+        id: verify
+        env:
+          RUN_USER: ${{ github.event.issue.user.login }}
+          RUN_BODY: ${{ github.event.issue.body }}
+        run: node tools/verify.mjs
+      - name: Save the leaderboard
+        if: steps.verify.outputs.changed == 'true'
+        env:
+          RUN_USER: ${{ github.event.issue.user.login }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/leaderboard.json
+          git commit -m "Leaderboard: run by $RUN_USER"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 3; done
+          exit 1
+      - name: Answer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          REASON: ${{ steps.verify.outputs.accepted == 'true' && 'completed' || 'not planned' }}
+        run: |
+          gh issue comment "$NUMBER" --body-file reply.md
+          gh issue close "$NUMBER" --reason "$REASON"

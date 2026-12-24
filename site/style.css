@@ -1,0 +1,88 @@
+:root {
+  --bg: #0c0a08; --panel: #17120ee8; --line: #4a3a2a; --text: #e9dfd0; --dim: #ab9c88;
+  --gold: #ffbe28; --blue: #6fa8ff; --red: #c81e1e;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; overscroll-behavior: none; }
+body { font: 16px/1.45 "Segoe UI", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+a { color: var(--gold); }
+canvas { image-rendering: pixelated; display: block; }
+
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+/* 320 x 200 pixels were shown on 4:3 screens, so every pixel is a little taller than wide. */
+#view { width: min(100vw, 133.333dvh); height: min(75vw, 100dvh); background: #000; transition: filter .25s; }
+[data-screen=home] #view, [data-screen=result] #view { filter: brightness(.5); }
+[data-screen=loading] #view { visibility: hidden; }
+
+.panel { position: absolute; display: none; background: var(--panel); border: 2px solid var(--line); padding: 24px; width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; }
+[data-screen=loading] #home, [data-screen=home] #home, [data-screen=result] #result { display: block; }
+@media (min-width: 900px) {
+  #home { left: max(24px, 6vw); }
+}
+#logo canvas { width: 100%; max-width: 330px; height: auto; }
+#logo { display: block; min-height: 38px; }
+#pitch { font-size: 1.25rem; line-height: 1.35; margin: 14px 0 18px; }
+#pitch b { color: var(--gold); font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row.small { margin-top: 8px; }
+
+button { font: inherit; font-weight: 600; color: var(--text); background: #2a2018; border: 2px solid var(--line); padding: 10px 16px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+button:hover:not(:disabled) { background: #3a2c20; border-color: #7a5f42; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button:disabled { opacity: .6; cursor: default; }
+button.main { background: var(--red); border-color: #ef5a4a; color: #fff; flex: 1 1 200px; font-size: 1.1rem; }
+button.main:hover:not(:disabled) { background: #e02a2a; border-color: #ff8a78; }
+.row.small button { font-size: .875rem; padding: 6px 12px; min-height: 38px; font-weight: 500; }
+kbd { font: 600 .75rem ui-monospace, Consolas, monospace; border: 1px solid #6b5741; background: #231a13; padding: 2px 6px; margin-right: 3px; color: var(--text); }
+.keys { color: var(--dim); font-size: .875rem; margin-top: 14px; }
+.keys i { margin-left: 10px; }
+
+h2 { font-size: 1.05rem; }
+#board { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
+#rows { list-style: none; padding: 0; margin: 8px 0; max-height: 210px; overflow-y: auto; }
+#rows li { display: grid; grid-template-columns: 2ch 1fr auto auto; gap: 12px; align-items: center; padding: 3px 0; font-variant-numeric: tabular-nums; }
+#rows .rank { color: var(--dim); text-align: right; }
+#rows .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rows .ai { color: var(--gold); }
+#rows button { padding: 3px 10px; min-height: 32px; font-size: .8125rem; }
+.fine { color: var(--dim); font-size: .8125rem; }
+
+#hud { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; display: none; pointer-events: none; }
+[data-screen=run] #hud, [data-screen=watch] #hud { display: block; }
+#clock canvas { height: clamp(32px, 6dvh, 60px); width: auto; margin: 0 auto; }
+#delta { font: 700 1rem ui-monospace, Consolas, monospace; margin-top: 4px; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
+.ahead { color: #7ee07e; } .behind { color: #ff8d7a; }
+#hint { position: absolute; bottom: 24%; padding: 8px 16px; background: #000b; font-weight: 600; text-align: center; max-width: 90vw; pointer-events: none; }
+#hint:empty { display: none; }
+[data-screen=home] #hint, [data-screen=result] #hint { bottom: auto; top: 14px; z-index: 5; }
+
+#result { text-align: center; }
+#verdict { font-size: 1.25rem; }
+#time canvas { height: 72px; width: auto; margin: 10px auto; }
+#compare { color: var(--dim); }
+#route { width: 100%; height: auto; margin: 14px 0; border: 1px solid var(--line); background: #000; image-rendering: auto; }
+#result .row { justify-content: center; }
+
+#tools { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; display: flex; gap: 4px; }
+#tools button { font-size: .75rem; padding: 4px 10px; min-height: 32px; background: #17120ecc; font-weight: 500; }
+#tools .off { color: #8d7f6c; text-decoration: line-through; }
+[data-screen=run] #tools { opacity: .35; }
+
+#pads { display: none; }
+.touch { display: none; }
+body.is-touch .desktop { display: none; }
+body.is-touch .touch { display: block; }
+body.is-touch[data-screen=run] #pads { display: block; }
+body.is-touch[data-screen=run] #tools { display: none; }
+#stage { touch-action: none; user-select: none; -webkit-user-select: none; }
+.panel { touch-action: pan-y; }
+#stick { position: absolute; left: 24px; bottom: max(28px, env(safe-area-inset-bottom)); width: 132px; height: 132px; border: 2px solid #fff6; border-radius: 50%; background: #0004; pointer-events: none; }
+#stick span { position: absolute; left: 41px; top: 41px; width: 46px; height: 46px; border-radius: 50%; background: #fff8; }
+#pads button { position: absolute; background: #0007; border-color: #fff6; border-radius: 50%; width: 76px; height: 76px; padding: 0; font-size: .8125rem; }
+#tuse { right: 24px; bottom: max(28px, env(safe-area-inset-bottom)); }
+#tfire { right: 112px; bottom: max(28px, env(safe-area-inset-bottom)); }
+#pads #tretry { right: 12px; top: max(12px, env(safe-area-inset-top)); width: auto; height: 40px; min-height: 40px; padding: 0 14px; border-radius: 0; }
+@media (max-width: 700px) and (orientation: portrait) { #view { align-self: start; margin-top: 70px; } #hint { bottom: auto; top: calc(80px + 76vw); } }
+@media (max-height: 560px) { .panel { padding: 14px; } #route { max-height: 40dvh; width: auto; margin: 8px auto; } #time canvas { height: 44px; margin: 6px auto; } }
+@media (prefers-reduced-motion: reduce) { #view { transition: none; } }
