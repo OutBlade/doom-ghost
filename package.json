@@ -6,7 +6,7 @@
   "private": true,
   "license": "GPL-2.0-or-later",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/run.test.mjs test/verify.test.mjs",
     "start": "node tools/serve.mjs"
   },
   "engines": { "node": ">=20" }
