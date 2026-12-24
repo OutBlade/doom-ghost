@@ -265,7 +265,7 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 addEventListener('mousemove', (e) => {
-  if (document.pointerLockElement && screen === 'run') pending -= e.movementX * 22 * sensitivity;
+  if (screen === 'run' && !isTouch) pending -= e.movementX * 22 * sensitivity;
 });
 const sensitivity = Math.min(5, Math.max(0.1, +new URLSearchParams(location.search).get('sens') || 1));
 $('view').addEventListener('mousedown', () => {
